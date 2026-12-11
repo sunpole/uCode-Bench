@@ -13,6 +13,7 @@ internal static class Program
 {
     private static readonly Uri Endpoint = new("https://api.github.com/repos/sunpole/uCode-Bench/releases/latest");
     private const string ReleaseRoot = "https://github.com/sunpole/uCode-Bench";
+    internal static string AppVersion => typeof(Program).Assembly.GetName().Version!.ToString(3);
     private const int MaxBytes = 256 * 1024;
     private static readonly Regex VersionPattern = new(@"^v?([0-9]+)\.([0-9]+)\.([0-9]+)$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
@@ -69,7 +70,7 @@ internal static class Program
             package,
             installation = comparison > 0 && package is not null ? "AVAILABLE_WITH_CONFIRMATION" : "NOT_APPLICABLE",
             download = "NOT_STARTED",
-            checked_with = "uCode.Updater.exe 0.2.0",
+            checked_with = $"uCode.Updater.exe {AppVersion}",
         };
     }
 
@@ -77,7 +78,7 @@ internal static class Program
     {
         using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false };
         using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("uCodeUpdater", "0.2.0"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("uCodeUpdater", AppVersion));
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         using var response = await client.GetAsync(Endpoint, HttpCompletionOption.ResponseHeadersRead);
         if (response.StatusCode != HttpStatusCode.OK)
@@ -140,7 +141,7 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "--version")
         {
-            Console.WriteLine("uCode.Updater 0.2.0");
+            Console.WriteLine($"uCode.Updater {AppVersion}");
             return 0;
         }
         if (args.Length == 1 && args[0] == "--self-test")

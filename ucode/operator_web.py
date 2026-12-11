@@ -35,9 +35,8 @@ def document(token):
     updates=(ASSETS/'operator-updates.js').read_text(encoding='utf-8')
     source=source.replace(marker,bridge+'\n'+updates+'\n'+marker)
     source=source.replace('<script>','<script nonce="'+token+'">')
-    prefix='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>uCode 0.3.0</title><style>html,body{margin:0;background:#0b1220;color:#edf4fc}body{padding:8px;box-sizing:border-box}*{box-sizing:border-box}</style></head><body><script nonce="'+token+'">window.UCODE_RUNTIME=true;window.ucodeRows={};</script>'
+    prefix='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>uCode '+__version__+'</title><style>html,body{margin:0;background:#0b1220;color:#edf4fc}body{padding:8px;box-sizing:border-box}*{box-sizing:border-box}</style></head><body><script nonce="'+token+'">window.UCODE_RUNTIME=true;window.UCODE_VERSION='+json.dumps(__version__)+';window.ucodeRows={};</script>'
     controls=(ASSETS/'operator-controls.js').read_text(encoding='utf-8')
-    prefix=prefix.replace('<title>uCode 0.3.0</title>',f'<title>uCode {__version__}</title>')
     constraints=(ASSETS/'operator-window.css').read_text(encoding='utf-8')
     updates_css=(ASSETS/'operator-updates.css').read_text(encoding='utf-8')
     return (prefix+'<script nonce="'+token+'">'+controls+'</script>'+source+'<style>'+constraints+'\n'+updates_css+'</style></body></html>').encode('utf-8')

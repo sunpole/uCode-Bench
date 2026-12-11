@@ -7,7 +7,7 @@ def snapshot_runtime(folder):
     source=Path(__file__).resolve().parents[1]
     target=Path(folder).resolve()/".runtime"; target.mkdir(exist_ok=False)
     digest=code_fingerprint()
-    files=list((source/"ucode").rglob("*.py"))
+    files=[source/"ucode"/"VERSION", *(source/"ucode").rglob("*.py")]
     files += [source/"scripts"/name for name in ("merge-pdflib.mjs","PdfBoxMerge.java","pdfsharp/Program.cs","pdfsharp/PdfSharpMerge.csproj")]
     for path in files:
         if not path.is_file(): continue

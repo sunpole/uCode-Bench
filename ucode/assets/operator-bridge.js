@@ -215,7 +215,7 @@ refreshFooter=function(){
   const estimate=s.estimate;rtText(metrics[4]?.querySelector('strong'),estimate?'PDF ≈ '+rtBytes(estimate.pdf_bytes)+' · время: нужна калибровка':'Вес / время: нужна калибровка');
   rtText(metrics[4]?.querySelector('span'),'Прогноз · оценка');
   rtText($('uc-output-info'),r?.data?.case_count!=null?'Серия: '+fmt(r.data.case_count)+' вариантов · подробности в отчёте':r?.files?fmt(r.files)+' PDF · '+(r.pages==null?'страницы: см. отчёт':fmt(r.pages)+' страниц')+' · '+rtBytes(r.bytes):'План: '+(f.mode==='multipage'?'1 PDF':f.mode==='singles'?fmt(total)+' PDF':'1 общий + '+fmt(total)+' отдельных PDF')+' · '+fmt(total*(f.mode==='both'?2:1))+' страниц');
-  rtText($('uc-quality-info'),r?r.status+' · '+(r.status==='UNVERIFIED'?'качество не проверялось':'подробности в отчёте'):f.qa_mode==='deferred'?'Без проверки':'После создания: '+(f.qa_mode==='full'?'полная QA':'структура PDF'));
+  rtText($('uc-quality-info'),r?({'COMPLETE':'PDF создан · качество проверено','LIMITED':'PDF создан · проверена структура','UNVERIFIED':'PDF создан · качество не проверялось'}[r.status]||r.status)+' · подробности в отчёте':f.qa_mode==='deferred'?'Без проверки':'После создания: '+(f.qa_mode==='full'?'полная QA':'структура PDF'));
   rtText($('uc-order-info'),'QR Code · '+Number(f.print.module_mm*(rtN()+2*f.print.quiet_modules)).toFixed(2)+' мм · CMYK '+f.print.ink.join(' / ')+' · статистика: '+(f.telemetry==='cpu'?'подробная':'минимальная'));
   $('uc-results').hidden=!r||!r.data;
   if(estimate){sampleBytes.value=(estimate.sample_page_bytes/1024).toFixed(2);tempBytes.value=(estimate.temporary_bytes/1024**2).toFixed(2);availableBytes.value=(estimate.free_bytes/1024**3).toFixed(2);
@@ -354,7 +354,7 @@ function rtOther(){
   otherPanel.append(el('p','Русский интерфейс. Полный English и GPU пока в разработке. Внешний сервер статистики не подключён; все результаты сохраняются локально.','uc-small'));
 }
 // Wire existing controls; remove prototype wording while retaining their styling.
-root.setAttribute('aria-label','uCode · генерация QR и PDF');root.querySelector('.uc-legal>span').textContent='© 2026 · uCode · Антон Магомедов / uBrand · 0.3.4';
+root.setAttribute('aria-label','uCode · генерация QR и PDF');root.querySelector('.uc-legal>span').textContent='© 2026 · uCode · Антон Магомедов / uBrand · '+window.UCODE_VERSION;
 if($('uc-ram').options.length>4)$('uc-ram').remove(4);
 $('uc-gen-note').textContent='Настоящий TXT UTF-8 сохраняется на вашем компьютере.';checkFolder.textContent='Подтвердить';calcSpace.textContent='Пересчитать и проверить';
 [sampleBytes,tempBytes,availableBytes].forEach(input=>{input.readOnly=true;input.placeholder='Измеряется при проверке папки';});

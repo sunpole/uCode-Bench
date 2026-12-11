@@ -15,11 +15,11 @@ def build_info():
     result = {"channel": "stable", "commit": None, "build_run": None}
     try:
         raw = json.loads(ASSET.read_text(encoding="utf-8"))
-        if raw.get("channel") == "development":
+        if raw.get("channel") in {"stable", "development"}:
             commit = raw.get("commit")
             run = raw.get("build_run")
             if isinstance(commit, str) and re.fullmatch("[a-f0-9]{40}", commit):
-                result["channel"] = "development"
+                result["channel"] = raw["channel"]
                 result["commit"] = commit
                 if isinstance(run, str) and re.fullmatch("[0-9]{1,20}", run):
                     result["build_run"] = run

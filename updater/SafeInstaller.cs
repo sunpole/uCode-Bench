@@ -94,7 +94,7 @@ internal static class SafeInstaller
     private static async Task<byte[]> DownloadBytes(Uri url, long maxBytes)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("uCodeUpdater", "0.2.0"));
+        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("uCodeUpdater", Program.AppVersion));
         using var result = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
         result.EnsureSuccessStatusCode();
         if (result.RequestMessage?.RequestUri?.Scheme != Uri.UriSchemeHttps)

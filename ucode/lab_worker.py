@@ -18,7 +18,7 @@ _JOB_HANDLE = None
 def code_fingerprint(package=None):
     digest=hashlib.sha256()
     package=Path(package) if package is not None else Path(__file__).parent
-    for path in sorted(package.rglob("*.py")):
+    for path in sorted([package/"VERSION", *package.rglob("*.py")]):
         digest.update(path.relative_to(package).as_posix().encode()); digest.update(path.read_bytes())
     for name in ("merge-pdflib.mjs","PdfBoxMerge.java","pdfsharp/Program.cs","pdfsharp/PdfSharpMerge.csproj"):
         path=package.parent/"scripts"/name

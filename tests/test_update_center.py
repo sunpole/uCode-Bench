@@ -9,6 +9,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from ucode import __version__
 from ucode.operator_web import OperatorHTTP, document, ASSETS, APPROVED_SHA256
 
 
@@ -39,6 +40,8 @@ class UpdateCenterTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(raw).hexdigest(),APPROVED_SHA256)
         html=document(self.server.token).decode("utf-8")
         self.assertIn("Центр обновлений",html)
+        self.assertIn(f'<title>uCode {__version__}</title>',html)
+        self.assertIn(f'window.UCODE_VERSION="{__version__}"',html)
         self.assertIn("uc-center-tab-",html)
         self.assertIn("ucUpTabOrder=[0,4,5,2,3,1,6,7,8]",html)
         self.assertIn("uc-update-center",html)
@@ -48,18 +51,18 @@ class UpdateCenterTests(unittest.TestCase):
     def test_read_only_status_does_not_need_network(self):
         with patch("ucode.updater_integration.inspect_remote",side_effect=AssertionError("No network")):
             data=self.request("update-info")
-        self.assertEqual(data["installed"],"0.3.4")
+        self.assertEqual(data["installed"],__version__)
         self.assertEqual(data["channel"],"stable")
         self.assertEqual(data["installer_status"],"NOT_AVAILABLE")
         self.assertEqual(data["check_mode"],"MANUAL_ONLY")
 
     def test_user_triggered_check_and_auth(self):
-        snapshot={"installed":"0.3.4","latest":"0.3.4","status":"CURRENT",
+        snapshot={"installed":__version__,"latest":__version__,"status":"CURRENT",
                   "package":None,"installation":"NOT_STARTED"}
         with patch("ucode.updater_integration.inspect_remote",return_value=snapshot) as check:
             result=self.request("updates-check",{})
         self.assertEqual(result["status"],"CURRENT")
-        check.assert_called_once_with(installed="0.3.4")
+        check.assert_called_once_with(installed=__version__)
         with patch("ucode.updater_integration.inspect_remote") as check:
             with self.assertRaises(HTTPError) as caught:
                 self.request("updates-check",{},authorized=False)

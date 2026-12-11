@@ -286,7 +286,10 @@ def check_pdf(path: Path, frames: list[QRFrame], config: Experiment, *, render_s
                 work=Path(scratch.name).resolve()
                 if not work.is_relative_to(base.resolve()): raise ValueError("QA scratch находится вне проекта")
                 absolute=str(path.resolve())
-                source=("\\\\?\\UNC\\"+absolute[2:]) if absolute.startswith("\\\\") else "\\\\?\\"+absolute
+                if absolute.startswith("\\\\?\\"):
+                    source=absolute
+                else:
+                    source=("\\\\?\\UNC\\"+absolute[2:]) if absolute.startswith("\\\\") else "\\\\?\\"+absolute
             for sample_index, index in enumerate(control_indices, 1):
                 if cancel is not None and cancel.is_set():
                     raise InterruptedError("Проверка образцов остановлена")

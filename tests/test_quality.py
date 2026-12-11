@@ -1,6 +1,7 @@
 """Public-behavior QA regression tests; no package installation required."""
 
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import unittest
@@ -163,14 +164,21 @@ class QualityTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("pdftoppm"), "pdftoppm not installed")
     def test_renderer_handles_long_nested_queue_paths_without_weakening_qa(self):
         folder=self.root.joinpath(*(f"level-{i}-"+"x"*54 for i in range(4)))
-        folder.mkdir(parents=True)
-        path=folder/"render.pdf"
-        self.assertGreater(len(str(path)),260)
-        write_fixture(path,self.frames)
-        qa=check_pdf(path,self.frames,self.config)
-        self.assertEqual(qa['status'],'PASS',qa)
-        self.assertEqual(len(qa['decoded_samples']),2)
-        self.assertTrue(all(Path(s['png']).is_file() for s in qa['decoded_samples']))
+        if os.name == "nt":
+            # The fixture must reach the renderer even on hosts with MAX_PATH enabled.
+            folder = Path("\\\\?\\" + str(folder))
+        try:
+            folder.mkdir(parents=True)
+            path=folder/"render.pdf"
+            self.assertGreater(len(str(path)),260)
+            write_fixture(path,self.frames)
+            qa=check_pdf(path,self.frames,self.config)
+            self.assertEqual(qa['status'],'PASS',qa)
+            self.assertEqual(len(qa['decoded_samples']),2)
+            self.assertTrue(all(Path(s['png']).is_file() for s in qa['decoded_samples']))
+        finally:
+            if folder.parents[3].is_dir():
+                shutil.rmtree(folder.parents[3])
 
 
 if __name__ == "__main__":

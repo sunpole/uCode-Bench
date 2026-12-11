@@ -1,3 +1,5 @@
 """uCode: local modular QR/PDF benchmark."""
 
-__version__ = "0.3.4"
+from pathlib import Path
+
+__version__ = Path(__file__).with_name("VERSION").read_text(encoding="ascii").strip()
